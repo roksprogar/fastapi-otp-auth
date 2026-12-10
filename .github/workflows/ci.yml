@@ -10,8 +10,15 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+        # Keep in step with requires-python and PYTHON_VERSIONS in the Makefile.
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        # Test both ends of the supported range: the minimum versions pyproject.toml declares, and the newest.
+        resolution: ["lowest-direct", "highest"]
+    # Without this, uv sync would ignore the matrix and use its default Python.
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
     steps:
     - uses: actions/checkout@v4
     
@@ -24,11 +31,13 @@ jobs:
     - name: Set up Python ${{ matrix.python-version }}
       run: uv python install ${{ matrix.python-version }}
         
-    - name: Install dependencies
-      run: uv sync
-      
+    - name: Install dependencies (${{ matrix.resolution }})
+      run: uv sync --upgrade --resolution ${{ matrix.resolution }}
+
     - name: Run tests
-      run: uv run pytest
+      run: |
+        uv run --no-sync python --version
+        uv run --no-sync pytest
 
   lint:
     runs-on: ubuntu-latest
@@ -43,9 +52,9 @@ jobs:
         
     - name: Set up Python 3.13
       run: uv python install 3.13
-      
+
     - name: Install dependencies
-      run: uv sync
+      run: uv sync --locked --python 3.13
 
     - name: Run Ruff check
       run: uv run ruff check .

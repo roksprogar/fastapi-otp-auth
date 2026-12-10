@@ -183,6 +183,12 @@ make test
 
 This will spin up a Redis container and run the test suite in an isolated environment.
 
+To run the tests on every supported Python version (3.10–3.14), each with both the oldest and the newest dependency versions allowed, as CI does:
+
+```bash
+make test-all
+```
+
 ### Running Checks
 
 To run linting checks (ruff) using Docker:
